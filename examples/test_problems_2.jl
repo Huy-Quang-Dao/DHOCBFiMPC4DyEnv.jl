@@ -61,8 +61,10 @@ end
 
 # Linearize the CBF constraints (get a, b, c for lines)
 function tangentline(xy, o, r)
-    xx, _ = size(xy)  # xx = 2, yy = N+1
-    xy = xy[1:end-2, :]  # this part should be changed for other case
+    # xx, _ = size(xy)  # xx = 2, yy = N+1
+    # xy = xy[1:end-2, :]  # this part should be changed for other case
+    # xx, _ = size(xy)  # xx = 2, yy = N+1
+    xy = xy[1:2, :]  # this part should be changed for other case
     xx, yy = size(xy)  # xx = 2, yy = N+1
     abc = zeros(xx+1, yy)  # intersection points
 
@@ -141,7 +143,7 @@ end
 return lcbf2
 end
 
-abc = tangentline(x_0,o_ob,r);
+ab.c = tangentline(x_0,o_ob,r);
 Acbf = cbfmat(abc, nx, nu,1, dt, gamma1, x0);
 lcbf = -abc[3, :];
 deleteat!(lcbf, 1);
