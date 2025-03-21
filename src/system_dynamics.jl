@@ -12,7 +12,13 @@ function linearized_point_robot_A(x0, dt)
     return A
 end
 function linearized_point_robot_B(dt)
-    B = [0 0 0 0;0 0 0 0;dt 0 0 0;0 dt 0 0];
+    B = [0 0 ;0 0 ;dt 0 ;0 dt];
+    return B
+end
+function create_Bbar(n_obs,dt)
+    B = [0 0 ;0 0 ;dt 0 ;0 dt];
+    tmp = zeros(4,2*n_obs);
+    B = hcat(B,tmp);
     return B
 end
 ## quadrotor

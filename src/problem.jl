@@ -15,7 +15,7 @@ using LaTeXStrings
 #     n = length(x_new);
 #     x_0 = zeros(n,N+1);
 #     for i = 1 : (N)
-#         x_0[:,i] = [dt*x_0[4,i]*cos(x_0[3,i])+x_0[1,i];dt*x_0[4,i]*sin(x_0[3,i])+x_0[2,i];dt*u0[1,i]+x_0[3,i];dt*u0[2,i]+x_0[4,i]];
+#         x_0[:,i+1] = [dt*x_0[4,i]*cos(x_0[3,i])+x_0[1,i];dt*x_0[4,i]*sin(x_0[3,i])+x_0[2,i];dt*u0[1,i]+x_0[3,i];dt*u0[2,i]+x_0[4,i]];
 #     end
 #     return x_0
 # end
@@ -24,27 +24,30 @@ function create_initial_states(f::Function,x0::Vector{Float64},u0::Matrix{Float6
     x_new = f(x0,u0_0,dt);
     n = length(x_new);
     x_0 = zeros(n,N+1);
+    x_0[:,1] = x0;
     for i = 1 : (N)
-        x_0[:,i] = [dt*x_0[4,i]*cos(x_0[3,i])+x_0[1,i];dt*x_0[4,i]*sin(x_0[3,i])+x_0[2,i];dt*u0[1,i]+x_0[3,i];dt*u0[2,i]+x_0[4,i]];
+        x_0[:,i+1] = f(x_0[:,i],u0[:,i],dt);
     end
     return x_0
 end
 
 #  CBF constaints are linearized in each step (=> a, b, c: ax+by+c=0)
 function tangentline(xy, o, r)
-    xy = xy[1:2, :]  # 2D env
+    xy = xy[1:2, :]  # 2D env , x,y: location
     xx, yy = size(xy)  # xx = 2, yy = N+1
-    abc = zeros(xx+1, yy)  # intersection points
+    abc = zeros(xx+1, yy)  # ax+by+c = 0
 
     for i in 1:yy
-        abc[1,i] = o[1,i] - xy[1,i]
-        abc[2,i] = o[2,i] - xy[2,i]
+        abc[1,i] = o[1,i] - xy[1,i] # a
+        abc[2,i] = o[2,i] - xy[2,i] # b
 
+        # intersection point
         x_1 = o[1,i] - abs(abc[1,i])*r / sqrt(abc[1,i]^2 + abc[2,i]^2)
         y_1 = o[2,i] - abs(abc[2,i])*r / sqrt(abc[1,i]^2 + abc[2,i]^2)
         x_2 = o[1,i] + abs(abc[1,i])*r / sqrt(abc[1,i]^2 + abc[2,i]^2)
         y_2 = o[2,i] + abs(abc[2,i])*r / sqrt(abc[1,i]^2 + abc[2,i]^2)
 
+        #c
         if (abc[1,i] <= 0) && (abc[2,i] <= 0)
             abc[3,i] = -abc[1,i]*x_2 - abc[2,i]*y_2
         elseif (abc[1,i] >= 0) && (abc[2,i] <= 0)
@@ -58,7 +61,7 @@ function tangentline(xy, o, r)
         abc[:,i] .= -abc[:,i]
     end
 
-    return abc
+    return abc # return set of tangents
 end
 
 # HOCBF 1

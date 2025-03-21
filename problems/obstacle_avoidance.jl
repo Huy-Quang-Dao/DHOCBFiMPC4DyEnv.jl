@@ -13,9 +13,18 @@ dt = 0.1;
 x0 = [-3.0; 0.0 ;0.0 ;0.0];
 u0 = zeros(2, N);    # we may need to change this for a better warm-up start
 u = zeros(2, N);
+n_obs = 1;
+xo = 0;
+yo = 0;
+r = 1;
+o_ob = zeros(2,N+1);
 
-x_new = create_initial_states(point_robot,x0,u,dt,N)
+x_0 = create_initial_states(point_robot,x0,u,dt,N)
 
 A = linearized_point_robot_A(x0, dt)
 
 B = linearized_point_robot_B(dt)
+
+B_bar = create_Bbar(n_obs,dt)
+
+abc = tangentline(x_0,o_ob,r)
