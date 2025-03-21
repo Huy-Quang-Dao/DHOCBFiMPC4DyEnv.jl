@@ -6,10 +6,20 @@ using OSQP
 using LaTeXStrings
 
 # a warm-up start U^0_0 => X^0_0 with x_0
-function create_initial_states(f::Function,x0::Vector{Float64},u0::Matrix{Float64},dt,N::Int)
-    @assert isa(f, Function) "This is not function!"
-    @assert isa(u0, Matrix{Float64}) "Input control should be Matrix{Float64}"
+# function create_initial_states(f::Function,x0::Vector{Float64},u0::Matrix{Float64},dt,N::Int)
+#     @assert isa(f, Function) "This is not function!"
+#     @assert isa(u0, Matrix{Float64}) "Input control should be Matrix{Float64}"
 
+#     u0_0 = u0[:,1];
+#     x_new = f(x0,u0_0,dt);
+#     n = length(x_new);
+#     x_0 = zeros(n,N+1);
+#     for i = 1 : (N)
+#         x_0[:,i] = [dt*x_0[4,i]*cos(x_0[3,i])+x_0[1,i];dt*x_0[4,i]*sin(x_0[3,i])+x_0[2,i];dt*u0[1,i]+x_0[3,i];dt*u0[2,i]+x_0[4,i]];
+#     end
+#     return x_0
+# end
+function create_initial_states(f::Function,x0::Vector{Float64},u0::Matrix{Float64},dt,N::Int)
     u0_0 = u0[:,1];
     x_new = f(x0,u0_0,dt);
     n = length(x_new);
@@ -50,4 +60,55 @@ function tangentline(xy, o, r)
 
     return abc
 end
+
+# HOCBF 1
+function cbfmat(abc, nx, nu,m, dt, gamma, x0)
+    _, yy = size(abc);
+    Acbfx = zeros((yy-1), yy*nx);
+    Acbfu = zeros((yy-1), (yy-1)*nu);
+    for i = 1 : (yy-1)
+        Acbfx[i, (i*nx)+1] = abc[1, (i+1)];
+        Acbfx[i, (i*nx)+2] = abc[2, (i+1)];
+    end
+    for i = 1 : (yy-1)
+        Acbfu[i, ((i-1)*nu+2*m+1)] = - (1 - dt * gamma)^(i) * (abc[1, 1] * x0[1, 1] + abc[2, 1] * x0[2, 1] + abc[3, 1]);
+    end
+    Acbf = hcat(Acbfx,Acbfu);
+    return Acbf
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

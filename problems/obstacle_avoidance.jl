@@ -16,6 +16,6 @@ u = zeros(2, N);
 
 x_new = create_initial_states(point_robot,x0,u,dt,N)
 
+A = linearized_point_robot_A(x0, dt)
 
-
-
+B = linearized_point_robot_B(dt)

@@ -6,7 +6,7 @@ using SparseArrays
 using OSQP
 using LaTeXStrings
 
-export point_robot,point_robot_features
+export point_robot,linearized_point_robot_A,linearized_point_robot_B
 include("system_dynamics.jl")
 
 export create_initial_states

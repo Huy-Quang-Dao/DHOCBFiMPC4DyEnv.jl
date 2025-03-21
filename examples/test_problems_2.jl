@@ -143,7 +143,7 @@ end
 return lcbf2
 end
 
-ab.c = tangentline(x_0,o_ob,r);
+abc = tangentline(x_0,o_ob,r);
 Acbf = cbfmat(abc, nx, nu,1, dt, gamma1, x0);
 lcbf = -abc[3, :];
 deleteat!(lcbf, 1);
