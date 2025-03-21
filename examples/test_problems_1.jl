@@ -214,29 +214,29 @@ lcbf2_1 = getlcbf2(abc_1, dt, gamma1_1, gamma2_1);
 ucbf2_1 = Inf * ones(N-1, 1);
 
 abc_2 = tangentline(x_0,o2_xe,r_2);
-Acbf_2 = cbfmat(abc_2, nx, nu,1, dt, gamma1_2, x0);
+Acbf_2 = cbfmat(abc_2, nx, nu,2, dt, gamma1_2, x0);
 lcbf_2 = -abc_2[3, :];
 deleteat!(lcbf_2, 1);
 ucbf_2 = Inf * ones(N, 1);
-A2cbf_2 = cbfmat2(abc_2, nx, nu,1, dt, gamma1_2, gamma2_2, x0);
+A2cbf_2 = cbfmat2(abc_2, nx, nu,2, dt, gamma1_2, gamma2_2, x0);
 lcbf2_2 = getlcbf2(abc_2, dt, gamma1_2, gamma2_2);
 ucbf2_2 = Inf * ones(N-1, 1);
 
 abc_3 = tangentline(x_0,o3_xe,r_3);
-Acbf_3 = cbfmat(abc_3, nx, nu,1, dt, gamma1_3, x0);
+Acbf_3 = cbfmat(abc_3, nx, nu,3, dt, gamma1_3, x0);
 lcbf_3 = -abc_3[3, :];
 deleteat!(lcbf_3, 1);
 ucbf_3 = Inf * ones(N, 1);
-A2cbf_3 = cbfmat2(abc_3, nx, nu,1, dt, gamma1_3, gamma2_3, x0);
+A2cbf_3 = cbfmat2(abc_3, nx, nu,3, dt, gamma1_3, gamma2_3, x0);
 lcbf2_3 = getlcbf2(abc_3, dt, gamma1_3, gamma2_3);
 ucbf2_3 = Inf * ones(N-1, 1);
 
 abc_4 = tangentline(x_0,o4_xe,r_4);
-Acbf_4 = cbfmat(abc_4, nx, nu,1, dt, gamma1_4, x0);
+Acbf_4 = cbfmat(abc_4, nx, nu,4, dt, gamma1_4, x0);
 lcbf_4 = -abc_4[3, :];
 deleteat!(lcbf_4, 1);
 ucbf_4 = Inf * ones(N, 1);
-A2cbf_4 = cbfmat2(abc_4, nx, nu,1, dt, gamma1_4, gamma2_4, x0);
+A2cbf_4 = cbfmat2(abc_4, nx, nu,4, dt, gamma1_4, gamma2_4, x0);
 lcbf2_4 = getlcbf2(abc_4, dt, gamma1_4, gamma2_4);
 ucbf2_4 = Inf * ones(N-1, 1);
 # Cast MPC problem to a QP: x = (x(0),x(1),...,x(N),u(0),...,u(N-1))

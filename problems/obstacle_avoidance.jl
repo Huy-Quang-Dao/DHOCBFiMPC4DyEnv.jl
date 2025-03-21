@@ -18,6 +18,8 @@ xo = 0;
 yo = 0;
 r = 1;
 o_ob = zeros(2,N+1);
+gamma1 = 4;
+gamma2 = 4;
 
 x_0 = create_initial_states(point_robot,x0,u,dt,N)
 
@@ -27,4 +29,7 @@ B = linearized_point_robot_B(dt)
 
 B_bar = create_Bbar(n_obs,dt)
 
+nx, nu = size(B_bar);
 abc = tangentline(x_0,o_ob,r)
+Acbf = hocbf1(abc, nx, nu,1, dt, gamma1, x0)
+lcbf = lhocbf1(abc)

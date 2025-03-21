@@ -20,6 +20,15 @@ using LaTeXStrings
 #     return x_0
 # end
 function create_initial_states(f::Function,x0::Vector{Float64},u0::Matrix{Float64},dt,N::Int)
+    """
+    Create initial states x_0 for iMPC
+    :param f: dynamical system
+    :param x0: start state
+    :param u0: initial guess control input
+    :param dt: sampling time
+    :param N: length of horizon
+    :return: initial states x_0 for iMPC
+    """
     u0_0 = u0[:,1];
     x_new = f(x0,u0_0,dt);
     n = length(x_new);
@@ -33,6 +42,13 @@ end
 
 #  CBF constaints are linearized in each step (=> a, b, c: ax+by+c=0)
 function tangentline(xy, o, r)
+    """
+    Create set of tangents for iMPC
+    :param xy: robot states
+    :param o: obstacle location
+    :param r: safe distance
+    :return: set of tangents for iMPC
+    """
     xy = xy[1:2, :]  # 2D env , x,y: location
     xx, yy = size(xy)  # xx = 2, yy = N+1
     abc = zeros(xx+1, yy)  # ax+by+c = 0
@@ -64,20 +80,41 @@ function tangentline(xy, o, r)
     return abc # return set of tangents
 end
 
-# HOCBF 1
-function cbfmat(abc, nx, nu,m, dt, gamma, x0)
+## HOCBF 1
+#   hocbf1 * x >= lhocbf1
+function hocbf1(abc, nx, nu,m, dt, gamma, x0)
+    """
+    Create 1st order control barrier function (linearized) for iMPC
+    :param abc: set of tangents
+    :param nx,nu: size(Bbar) 
+    :param m: m th obstacle
+    :param dt: sampling time
+    :param gamma: constant
+    :param x0: start state
+    :return: 1st order control barrier function (linearized) for iMPC
+    """
     _, yy = size(abc);
-    Acbfx = zeros((yy-1), yy*nx);
-    Acbfu = zeros((yy-1), (yy-1)*nu);
+    hocbf1_x = zeros((yy-1), yy*nx);
+    hocbf1_u = zeros((yy-1), (yy-1)*nu);
     for i = 1 : (yy-1)
-        Acbfx[i, (i*nx)+1] = abc[1, (i+1)];
-        Acbfx[i, (i*nx)+2] = abc[2, (i+1)];
+        hocbf1_x[i, (i*nx)+1] = abc[1, (i+1)];
+        hocbf1_x[i, (i*nx)+2] = abc[2, (i+1)];
     end
     for i = 1 : (yy-1)
-        Acbfu[i, ((i-1)*nu+2*m+1)] = - (1 - dt * gamma)^(i) * (abc[1, 1] * x0[1, 1] + abc[2, 1] * x0[2, 1] + abc[3, 1]);
+        hocbf1_u[i, ((i-1)*nu+2*m+1)] = - (1 - dt * gamma)^(i) * (abc[1, 1] * x0[1, 1] + abc[2, 1] * x0[2, 1] + abc[3, 1]);
     end
-    Acbf = hcat(Acbfx,Acbfu);
-    return Acbf
+    hocbf_1 = hcat(hocbf1_x,hocbf1_u);
+    return hocbf_1
+end
+
+function lhocbf1(abc)
+    """
+    Create left side of 1st order control barrier function (linearized) for iMPC
+    :param abc: set of tangents
+    :return: left side of 1st order control barrier function (linearized) for iMPC
+    """
+    lhocbf_1 = -abc[3, :];
+    return lhocbf_1
 end
 
 
