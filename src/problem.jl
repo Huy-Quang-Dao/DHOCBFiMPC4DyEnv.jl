@@ -4,7 +4,6 @@ using Kronecker
 using SparseArrays
 using OSQP
 using LaTeXStrings
-
 # a warm-up start U^0_0 => X^0_0 with x_0
 # function create_initial_states(f::Function,x0::Vector{Float64},u0::Matrix{Float64},dt,N::Int)
 #     @assert isa(f, Function) "This is not function!"
@@ -203,6 +202,69 @@ function lhocbf2(abc, dt, gamma1, gamma2)
     end
     return lhocbf_2
 end
+
+## Located Dynamical system
+function approximateAx(x_0, dt, N, nx)
+    """
+    Approximate Ax
+    :param x_0: (create_initial_states)
+    :param dt: sampling time
+    :param N: length of horizon
+    :param nx,_: size(Bbar) 
+    :return: Ax
+    """
+    x0 = x_0[:,1];
+    Aprox = linearized_point_robot_A(x0, dt);
+    Ax = kron(sparse(Matrix(1.0I, N+1, N+1)), -sparse(Matrix(1.0I, nx, nx))) + kron(spdiagm(1 => ones(N), 0 => zeros(N+1))', Aprox);
+    for i = 1 : (N-1)
+       x0 = x_0[:,i+1];
+       Aprox = linearized_point_robot_A(x0, dt);
+       Ax[nx*(i+1)+1:nx*(i+1)+nx,nx*i+1:nx*i+nx] = Aprox;
+    end
+    return Ax
+end
+
+function approximateBu(x_0, dt, N, nx, n_obs)
+    """
+    Approximate Bu
+    :param x_0: (create_initial_states)
+    :param dt: sampling time
+    :param N: length of horizon
+    :param nx,_: size(Bbar) 
+    :param n_obs: number of obstacles
+    :return: Bu
+    """
+    B_bar = create_Bbar(n_obs,dt)
+    Bu = kron(vcat(spzeros(1,N),sparse(Matrix(1.0I, N, N))), B_bar)
+    return Bu
+end
+
+function approximateCxu(x_0, u_0, dt, N, nx)
+    """
+    Approximate Cxu
+    :param x_0: (create_initial_states)
+    :param u_0: initial_input
+    :param dt: sampling time
+    :param N: length of horizon
+    :param nx,_: size(Bbar) 
+    :return: Cxu
+    """
+    Cx = zeros(N*nx, 1);
+    for i = 1 : N
+        u0 = u_0[:,i];
+        x0 = x_0[:,i];
+        x1 = x_0[:,i+1];
+        CC = create_C(x0, x1, u0, dt);
+        Cx[(i-1)*nx+1:(i-1)*nx+nx] = CC;
+    end
+    return Cx
+end
+
+
+
+
+
+
 
 
 
