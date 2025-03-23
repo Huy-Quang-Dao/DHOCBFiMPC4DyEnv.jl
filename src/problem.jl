@@ -40,6 +40,41 @@ function create_initial_states(f::Function,x0::Vector{Float64},u0::Matrix{Float6
     return x_0
 end
 
+# Cast MPC problem to a QP: x = (x(0),x(1),...,x(N),u(0),...,u(N-1))
+"""
+QP: min_x ((1/2)x'Px + q'x)
+s.t l <= Ax <= u
+"""
+function create_P(Q,QN,R,N)
+    """
+    Create P in QP
+    :param Q: dynamical system
+    :param QN: start state
+    :param R: initial guess control input
+    :param N: length of horizon
+    :return: P in QP
+    """
+    P = [kron(sparse(Matrix(1.0I, N, N)), Q)  zeros(N*size(Q,1), size(QN,2)+N*size(R,1));
+     zeros(size(QN,1), N*size(Q,2))    QN   zeros(size(QN,1), N*size(R,1));
+     zeros(N*size(R,1), N*size(Q,1)+size(QN,2))  kron(sparse(Matrix(1.0I, N, N)), R) ];
+    return P
+end
+
+function create_q(xr,ur,Q,QN,R,N)
+    """
+    Create q in QP
+    :param xr: final state
+    :param ur: final input
+    :param Q: dynamical system
+    :param QN: start state
+    :param R: initial guess control input
+    :param N: length of horizon
+    :return: q in QP
+    """
+    q = [repeat(-Q * xr, N); -QN * xr; repeat(-R * ur, N)];
+    return q
+end
+
 #  CBF constaints are linearized in each step (=> a, b, c: ax+by+c=0)
 function tangentline(xy, o, r)
     """

@@ -21,6 +21,9 @@ o_ob = zeros(2,N+1);
 gamma1 = 4;
 gamma2 = 4;
 
+xr = [3; 0.01; 0; 0];
+ur = [0; 0; 1; 1];
+
 x_0 = create_initial_states(point_robot,x0,u,dt,N)
 
 A = linearized_point_robot_A(x0, dt)
@@ -36,3 +39,11 @@ lcbf = lhocbf1(abc)
 A2cbf = hocbf2(abc, nx, nu,1, dt, gamma1, gamma2, x0)
 lcbf2 = lhocbf2(abc, dt, gamma1, gamma2)
 
+Q = diagm([10, 10, 10 ,10])
+QN = copy(Q)
+R = Matrix{Float64}(I, 4, 4)
+R[3,3] = 1000
+R[4,4] = 1000
+
+P = create_P(Q,QN,R,N)
+q = create_q(xr,ur,Q,QN,R,N)
