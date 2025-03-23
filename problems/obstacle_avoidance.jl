@@ -33,3 +33,6 @@ nx, nu = size(B_bar);
 abc = tangentline(x_0,o_ob,r)
 Acbf = hocbf1(abc, nx, nu,1, dt, gamma1, x0)
 lcbf = lhocbf1(abc)
+A2cbf = hocbf2(abc, nx, nu,1, dt, gamma1, gamma2, x0)
+lcbf2 = lhocbf2(abc, dt, gamma1, gamma2)
+

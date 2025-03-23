@@ -114,8 +114,66 @@ function lhocbf1(abc)
     :return: left side of 1st order control barrier function (linearized) for iMPC
     """
     lhocbf_1 = -abc[3, :];
+    deleteat!(lhocbf_1, 1);
     return lhocbf_1
 end
+
+## HOCBF 2
+#   hocbf2 * x >= lhocbf2
+function hocbf2(abc, nx, nu,m, dt, gamma1, gamma2, x0)
+    """
+    Create 2nd order control barrier function (linearized) for iMPC
+    :param abc: set of tangents
+    :param nx,nu: size(Bbar) 
+    :param m: m th obstacle
+    :param dt: sampling time
+    :param gamma1,gamma2: constant
+    :param x0: start state
+    :return: 2nd order control barrier function (linearized) for iMPC
+    """
+    _, yy = size(abc);
+    hocbf2_x = zeros((yy-2), yy*nx);
+    hocbf22_x = zeros((yy-2), yy*nx);
+    hocbf2_u = zeros((yy-2), (yy-1)*nu);
+    for i = 1 : (yy-2)
+        hocbf2_x[i, (i*nx)+1] = (gamma1-1/dt)*abc[1, (i+1)];
+        hocbf2_x[i, (i*nx)+2] = (gamma1-1/dt)*abc[2, (i+1)];
+        hocbf2_x[i, ((i+1)*nx)+1] = (1/dt)*abc[1, (i+2)];
+        hocbf2_x[i, ((i+1)*nx)+2] = (1/dt)*abc[2, (i+2)];
+    end
+    for i = 1 : (yy-2)
+        hocbf22_x[i, (1*nx)+1] = -(1-dt*gamma2)^(i)/dt*abc[1, (1+1)];
+        hocbf22_x[i, (1*nx)+2] = -(1-dt*gamma2)^(i)/dt*abc[2, (1+1)];
+    end
+    hocbf2_x = hocbf2_x + hocbf22_x;
+    for i = 1 : (yy-2)
+        hocbf2_u[i, ((i-1)*nu+2*m+2)] = - (1 - dt * gamma2)^(i)*(gamma1-1/dt)*(abc[1, 1] * x0[1, 1] + abc[2, 1] * x0[2, 1] + abc[3, 1]);
+    end
+    hocbf_2 = hcat(hocbf2_x, hocbf2_u);
+    return hocbf_2
+end
+    
+function lhocbf2(abc, dt, gamma1, gamma2)
+    """
+    Create left side of 2nd order control barrier function (linearized) for iMPC
+    :param abc: set of tangents
+    :param dt: sampling time
+    :param gamma1,gamma2: constant
+    :return: left side of 2nd order control barrier function (linearized) for iMPC
+    """
+    _, yy = size(abc);
+    lhocbf_2 = zeros((yy-2),1);
+    for i = 1 : (yy-2)
+        lhocbf_2[i, 1] = -abc[3, (i+2)]/dt-(gamma1-1/dt)*abc[3, (i+1)]+(1 - dt * gamma2)^(i)*abc[3, (1+1)]/dt;
+    end
+    return lhocbf_2
+end
+
+
+
+
+
+
 
 
 
