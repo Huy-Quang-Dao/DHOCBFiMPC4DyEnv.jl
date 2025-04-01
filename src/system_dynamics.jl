@@ -25,6 +25,10 @@ function create_C(x0, x1, u0, dt)
     CC = [x0[4]*sin(x0[3])*x0[3]*dt-x0[4]*cos(x0[3])*dt+x1[1]-x0[1];-x0[4]*cos(x0[3])*x0[3]*dt-x0[4]*sin(x0[3])*dt+x1[2]-x0[2];-u0[1]*dt+x1[3]-x0[3];-u0[2]*dt+x1[4]-x0[4]];
     return CC
 end
+
+
+
+
 ## quadrotor
 
 

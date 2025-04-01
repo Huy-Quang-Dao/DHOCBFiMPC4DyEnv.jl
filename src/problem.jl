@@ -39,6 +39,17 @@ function create_initial_states(f::Function,x0::Vector{Float64},u0::Matrix{Float6
     return x_0
 end
 
+function newinit(f,x0, ctrlu, nx, nu, N, dt)
+    x_0 = zeros(nx, N+1);
+    x_0[:, 1] = x0;
+    for i=1 : N
+       u0 = ctrlu[(i-1)*nu+1:i*nu];
+       x0 = f(x0,u0,dt);
+       x_0[:, i + 1] = x0;
+    end
+    return x_0
+end
+
 # Cast MPC problem to a QP: x = (x(0),x(1),...,x(N),u(0),...,u(N-1))
 """
 QP: min_x ((1/2)x'Px + q'x)
@@ -263,7 +274,33 @@ end
 
 
 
+# Transfer vector x into matrix 
+function trans(x0, vector, nxx, nyy)#nxx=nx,nyy=N+1
+    res = zeros(nxx, nyy);
+    res[:,1] = x0;
+    for i = 1 : (nyy -1)
+        res[:,i+1]= vector[((i)*nxx+1):(i+1)*nxx];
+    end   
+    return res
+end
+   
+# Transfer vector u into matrix 
+function transu(vector, nxx, nyy)#nxx=nu,nyy=N
+    resu = zeros(nxx, nyy);
+    for i = 1 : (nyy)
+        resu[:,i]= vector[((i-1)*nxx+1):(i)*nxx];
+    end   
+    return resu
+end
 
+
+# Rewrite u vector
+function rewrite(vector, nu, N)
+    append = vector[(N-1)*nu+1:N*nu];
+    deleteat!(vector, 1:nu);
+    reu = vcat(vector,append);
+    return reu
+end
 
 
 

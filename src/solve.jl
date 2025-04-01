@@ -6,6 +6,8 @@ using OSQP
 using LaTeXStrings
 
 
+
+
 function solve_1step()
     
 end
