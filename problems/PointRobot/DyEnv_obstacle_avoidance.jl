@@ -93,7 +93,7 @@ umax = [7; 5; Inf; Inf; Inf; Inf; Inf; Inf; Inf; Inf];
 xmin = [-10; -10; -10; -10];
 xmax = [ 10;  10;  10;  10];
 
-Q = diagm([10, 10, 10 ,10]);
+Q = 1.8*diagm([10, 10, 10 ,10]);
 QN = copy(Q);
 R = Matrix{Float64}(I, 10, 10);
 R[3,3] = 1000;
@@ -296,6 +296,16 @@ o4_impc[:, 2] = o_n_4(o4_impc[:, 1],v_bar_4,dt);
 ##
 for i = 1 : (nsim-1)
     for j = 1 : K1
+    global o1_bar[:,1] = o1_impc[:, i+1];
+    global o2_bar[:,1] = o2_impc[:, i+1];
+    global o3_bar[:,1] = o3_impc[:, i+1];
+    global o4_bar[:,1] = o4_impc[:, i+1];
+    for i_o = 1:N
+        global o1_bar[:,i_o+1] = o_n_1(o1_bar[:,i_o],v_bar_1,dt);
+        global o2_bar[:,i_o+1] = o_n_2(o2_bar[:,i_o],v_bar_2,dt);
+        global o3_bar[:,i_o+1] = o_n_3(o3_bar[:,i_o],v_bar_3,dt);
+        global o4_bar[:,i_o+1] = o_n_4(o4_bar[:,i_o],v_bar_4,dt);
+    end
     # Create HOCBF contraint 
     local abc_1 = tangentline(x_0,o1_bar,r_1);
     local Acbf_1 = hocbf1(abc_1, nx, nu,1, dt, gamma1_1, x0);

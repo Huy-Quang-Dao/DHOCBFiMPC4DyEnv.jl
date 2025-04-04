@@ -18,6 +18,10 @@ r_2 = read(file, "r_2");
 r_3 = read(file, "r_3");
 r_4 = read(file, "r_4");
 
+function create_point!(vis)
+    mc.setobject!(vis[:start], mc.HyperRectangle(mc.Vec(-4.5,-0.5,0.0), mc.Vec(1,1,0.01)),mc.MeshPhongMaterial(color=colorant"pink"))
+    mc.setobject!(vis[:end], mc.HyperRectangle(mc.Vec(3.5,-0.5,0.0), mc.Vec(1,1,0.01)),mc.MeshPhongMaterial(color=colorant"cyan"))
+end
 
 function create_pointrobot!(vis)
     mc.setobject!(vis[:cart], mc.Cylinder(mc.Point3f(0, 0, -0.1), mc.Point3f(0, 0, 0.1), 0.2),mc.MeshPhongMaterial(color = mc.RGBA(0.0,1.0,0.0,0.4)))
@@ -53,10 +57,11 @@ end
 
 dt = 0.1
 vis = mc.Visualizer()
+create_point!(vis)
 create_pointrobot!(vis)
 create_obstacle!(vis)
 anim = mc.Animation(vis, fps=floor(Int,1/dt))
-for k = 1:size(impc,2)
+for k = 1:size(impc,2)-1
     mc.atframe(anim, k) do
         update_pointrobot_transform!(vis,impc[:,k])
         update_obstacle_transform!(vis,o1_impc[:,k],o2_impc[:,k],o3_impc[:,k],o4_impc[:,k])
