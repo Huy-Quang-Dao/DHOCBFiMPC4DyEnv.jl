@@ -4,6 +4,7 @@ using Kronecker
 using SparseArrays
 using OSQP
 using LaTeXStrings
+using MAT
 using DHOCBFiMPC4DyEnv ###
 
 ##
@@ -394,6 +395,20 @@ for i = 1 : (nsim-1)
     global o3_impc[:, i+2] = o_n_3(o3_impc[:, i+1],v_bar_3,dt);
     global o4_impc[:, i+2] = o_n_4(o4_impc[:, i+1],v_bar_4,dt);
  end
+
+
+ path = "C:/MyWork/Đồ án tốt nghiệp/Toolbox/DHOCBFiMPC4DyEnv/problems/PointRobot/matfile/Data.mat"
+ matwrite(path, Dict("impc" => impc,
+                      "o1_impc" => o1_impc,
+                      "o2_impc" => o2_impc,
+                      "o3_impc" => o3_impc,
+                      "o4_impc" => o4_impc,
+                      "r_1" => r_1,
+                      "r_2" => r_2,
+                      "r_3" => r_3,
+                      "r_4" => r_4))
+
+
 
 
 
