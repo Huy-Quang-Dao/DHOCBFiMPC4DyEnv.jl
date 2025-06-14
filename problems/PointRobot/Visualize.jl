@@ -6,7 +6,7 @@ using Random
 import MeshCat as mc 
 # using GeometryBasics
 
-file = matopen("C:/MyWork/Đồ án tốt nghiệp/Toolbox/DHOCBFiMPC4DyEnv/problems/PointRobot/matfile/Data.mat");
+file = matopen("C:/MyWork/Đồ án tốt nghiệp/Toolbox/DHOCBFiMPC4DyEnv/problems/PointRobot/matfile/Data3.mat");
 impc = read(file, "impc");
 o1_impc = read(file, "o1_impc");
 o2_impc = read(file, "o2_impc");
@@ -61,7 +61,7 @@ create_point!(vis)
 create_pointrobot!(vis)
 create_obstacle!(vis)
 anim = mc.Animation(vis, fps=floor(Int,1/dt))
-for k = 1:size(impc,2)-1
+for k = 1:size(impc,2)-4
     mc.atframe(anim, k) do
         update_pointrobot_transform!(vis,impc[:,k])
         update_obstacle_transform!(vis,o1_impc[:,k],o2_impc[:,k],o3_impc[:,k],o4_impc[:,k])
